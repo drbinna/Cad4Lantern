@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a19">
+  <meta name="description" content="A little night run through the lanternwood. Gather sparks, dodge the bramble shades, and see how far you can go.">
+  <title>Lantern Run — Find your way through the dark</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f6f1df;
+      --muted: #a8b5a7;
+      --moss: #283e35;
+      --deep: #101a19;
+      --gold: #ffd276;
+      --mint: #a8efcf;
+      --line: rgba(221, 241, 216, .14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 49% 0%, #334d3e 0, #1b2a25 40%, var(--deep) 82%);
+      font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", sans-serif;
+    }
+    button { font: inherit; }
+    .shell { width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 26px 0 34px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 38px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(255, 210, 118, .44); border-radius: 13px; color: var(--gold); background: rgba(255, 210, 118, .09); box-shadow: 0 0 22px rgba(255, 190, 90, .12); }
+    .top-note { color: var(--muted); font-size: 13px; letter-spacing: .04em; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 23px; }
+    .eyebrow { margin: 0 0 10px; color: var(--mint); font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(40px, 6vw, 68px); font-weight: 500; line-height: .99; letter-spacing: -.045em; }
+    h1 span { color: var(--gold); font-style: italic; }
+    .intro-copy { max-width: 320px; margin: 0 0 4px; color: #c0c9b9; font-size: 14px; line-height: 1.7; }
+    .game-card { overflow: hidden; border: 1px solid rgba(225, 239, 210, .17); border-radius: 22px; background: rgba(11, 21, 19, .78); box-shadow: 0 28px 90px rgba(0, 0, 0, .32), 0 1px rgba(255,255,255,.06) inset; }
+    .hud { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 77px; padding: 14px 22px; border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, .025); }
+    .hud-group { display: flex; align-items: center; gap: 22px; }
+    .hud-group.right { justify-content: flex-end; }
+    .stat { display: grid; gap: 4px; min-width: 60px; }
+    .stat-label { color: #89998d; font-size: 9px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    .stat-value { color: var(--ink); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 720; }
+    .score-value { color: var(--gold); }
+    .lives { color: #ff9a87; letter-spacing: .12em; font-size: 16px; white-space: nowrap; }
+    .shield-pips { display: flex; gap: 5px; min-height: 16px; align-items: center; }
+    .shield-pip { width: 10px; height: 13px; border: 1px solid rgba(153, 208, 255, .42); border-radius: 7px 7px 5px 5px; background: rgba(129, 184, 238, .1); }
+    .shield-pip.full { border-color: #9dd6ff; background: #86c6f5; box-shadow: 0 0 10px rgba(124, 193, 255, .6); }
+    .brand-center { color: #d2ddce; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .arena { position: relative; overflow: hidden; background: #182923; }
+    canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 540; touch-action: none; }
+    .overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: linear-gradient(90deg, rgba(11,20,18,.35), rgba(11,20,18,.57)); text-align: center; }
+    .overlay[hidden] { display: none; }
+    .dialog { width: min(410px, 100%); padding: 30px 28px 27px; border: 1px solid rgba(241, 229, 188, .24); border-radius: 19px; background: rgba(17, 29, 26, .9); box-shadow: 0 20px 80px rgba(0, 0, 0, .35); backdrop-filter: blur(12px); }
+    .dialog-icon { display: grid; width: 50px; height: 50px; margin: 0 auto 14px; place-items: center; border-radius: 17px; color: var(--gold); background: rgba(255, 210, 118, .11); font-size: 23px; }
+    .dialog h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 32px; font-weight: 500; letter-spacing: -.025em; }
+    .dialog p { margin: 10px 0 21px; color: #b4c0b2; font-size: 13px; line-height: 1.6; }
+    .primary { min-height: 46px; padding: 0 22px; border: 0; border-radius: 12px; color: #20241d; background: linear-gradient(130deg, #ffe19a, #ffc65d); box-shadow: 0 8px 22px rgba(255, 190, 80, .2); cursor: pointer; font-size: 13px; font-weight: 850; transition: transform .18s, filter .18s; }
+    .primary:hover { filter: brightness(1.07); transform: translateY(-2px); }
+    .primary:focus-visible, .icon-button:focus-visible, .pad button:focus-visible { outline: 2px solid #fff1ba; outline-offset: 3px; }
+    .hint { display: block; margin-top: 13px; color: #829185; font-size: 10px; letter-spacing: .05em; }
+    .control-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 15px 21px 17px; }
+    .controls-copy { color: #a4b0a3; font-size: 11px; line-height: 1.55; }
+    .controls-copy strong { color: #e0e8d9; font-weight: 700; }
+    .controls-copy .key { display: inline-grid; min-width: 20px; height: 20px; margin: 0 1px; padding: 0 5px; place-items: center; border: 1px solid rgba(212, 231, 207, .22); border-radius: 6px; color: #e4eadc; background: rgba(255,255,255,.045); font: 10px ui-monospace, monospace; }
+    .control-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-button { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--line); border-radius: 11px; color: #c7d1c1; background: rgba(255,255,255,.04); cursor: pointer; }
+    .icon-button:hover { background: rgba(255,255,255,.09); }
+    .pad { display: none; position: absolute; left: 14px; bottom: 14px; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 39px); gap: 4px; z-index: 2; }
+    .pad button { border: 1px solid rgba(235,245,224,.28); border-radius: 11px; color: #f2ebd6; background: rgba(12, 23, 20, .68); touch-action: none; user-select: none; }
+    .pad button:active, .pad button.active { color: #1e271f; background: var(--gold); }
+    .pad .up { grid-column: 2; }
+    .pad .left { grid-column: 1; grid-row: 2; }
+    .pad .down { grid-column: 2; grid-row: 2; }
+    .pad .right { grid-column: 3; grid-row: 2; }
+    .footer { display: flex; justify-content: space-between; gap: 16px; padding: 17px 2px 0; color: #758579; font-size: 10px; letter-spacing: .06em; }
+    .footer span:last-child { text-align: right; }
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 24px, 560px); padding-top: 16px; }
+      .topbar { margin-bottom: 28px; }
+      .top-note { font-size: 10px; }
+      .brand { font-size: 12px; }
+      .brand-mark { width: 33px; height: 33px; border-radius: 11px; }
+      .intro { display: block; margin-bottom: 18px; }
+      h1 { font-size: clamp(42px, 12vw, 60px); }
+      .intro-copy { max-width: 390px; margin-top: 12px; font-size: 12px; }
+      .game-card { border-radius: 17px; }
+      .hud { min-height: 67px; padding: 10px 12px; grid-template-columns: 1fr auto; }
+      .brand-center { display: none; }
+      .hud-group { gap: 12px; }
+      .hud-group.right { gap: 11px; }
+      .stat { min-width: 48px; }
+      .stat-value { font-size: 16px; }
+      .stat-label { font-size: 8px; }
+      .lives { font-size: 13px; }
+      .arena canvas { aspect-ratio: 4 / 3; }
+      .pad { display: grid; transform: scale(.84); transform-origin: bottom left; }
+      .overlay { padding: 12px; }
+      .dialog { width: min(340px, 100%); padding: 20px 19px; }
+      .dialog-icon { width: 40px; height: 40px; margin-bottom: 9px; font-size: 19px; }
+      .dialog h2 { font-size: 27px; }
+      .dialog p { margin: 7px 0 13px; font-size: 11px; }
+      .primary { min-height: 40px; }
+      .hint { margin-top: 8px; font-size: 9px; }
+      .control-row { padding: 12px; }
+      .controls-copy { font-size: 10px; }
+      .controls-copy .keyboard-hint { display: none; }
+      .footer { padding-top: 12px; font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Lanternwood Arcade</div>
+      <div class="top-note">A tiny night-time adventure</div>
+    </header>
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow">One more light in the dark</p><h1 id="page-title">Lantern <span>Run</span></h1></div>
+      <p class="intro-copy">The path home is winding tonight. Gather the lost sparks, slip past the bramble shades, and keep your little light alive.</p>
+    </section>
+    <section class="game-card" aria-label="Lantern Run game">
+      <div class="hud" aria-live="polite">
+        <div class="hud-group">
+          <div class="stat"><span class="stat-label">Your score</span><span class="stat-value score-value" id="score">0000</span></div>
+          <div class="stat"><span class="stat-label">Best run</span><span class="stat-value" id="best">0000</span></div>
+        </div>
+        <div class="brand-center">✦ &nbsp; Keep the light</div>
+        <div class="hud-group right">
+          <div class="stat"><span class="stat-label">Lanterns</span><span class="shield-pips" id="shields" aria-label="No shields"><i class="shield-pip"></i><i class="shield-pip"></i><i class="shield-pip"></i></span></div>
+          <div class="stat"><span class="stat-label">Hearts</span><span class="lives" id="lives" aria-label="3 hearts">♥ ♥ ♥</span></div>
+        </div>
+      </div>
+      <div class="arena">
+        <canvas id="game" width="960" height="540" aria-label="Game field. Use arrow keys or WASD to move, or touch the direction pad."></canvas>
+        <div class="pad" aria-label="Touch movement controls">
+          <button class="up" data-dir="up" aria-label="Move up">▲</button>
+          <button class="left" data-dir="left" aria-label="Move left">◀</button>
+          <button class="down" data-dir="down" aria-label="Move down">▼</button>
+          <button class="right" data-dir="right" aria-label="Move right">▶</button>
+        </div>
+        <div class="overlay" id="overlay">
+          <div class="dialog">
+            <div class="dialog-icon" id="dialog-icon" aria-hidden="true">✦</div>
+            <h2 id="dialog-title">Follow the glow</h2>
+            <p id="dialog-copy">Collect golden sparks and find lanterns for a shield. The bramble shades are quick — keep moving!</p>
+            <button class="primary" id="start">Begin your run</button>
+            <span class="hint" id="dialog-hint">Arrow keys / WASD · or use the touch pad</span>
+          </div>
+        </div>
+      </div>
+      <div class="control-row">
+        <div class="controls-copy"><strong>Move</strong> <span class="keyboard-hint"><span class="key">↑</span><span class="key">←</span><span class="key">↓</span><span class="key">→</span> or WASD</span> &nbsp; <strong>Pause</strong> <span class="keyboard-hint"><span class="key">P</span></span></div>
+        <div class="control-actions"><button class="icon-button" id="pause" aria-label="Pause game" title="Pause or resume">Ⅱ</button><button class="icon-button" id="restart" aria-label="Start a new run" title="Start a new run">↻</button></div>
+      </div>
+    </section>
+    <footer class="footer"><span>Stay curious. Stay glowing.</span><span>Best run saved on this device</span></footer>
+  </main>
+  <script>
+    (() => {
+      const canvas = document.querySelector('#game');
+      const ctx = canvas.getContext('2d');
+      const overlay = document.querySelector('#overlay');
+      const startButton = document.querySelector('#start');
+      const scoreEl = document.querySelector('#score');
+      const bestEl = document.querySelector('#best');
+      const livesEl = document.querySelector('#lives');
+      const shieldsEl = document.querySelector('#shields');
+      const pauseButton = document.querySelector('#pause');
+      const W = canvas.width;
+      const H = canvas.height;
+      const keys = new Set();
+      const touch = new Set();
+      const rnd = (min, max) => min + Math.random() * (max - min);
+      let state = 'ready';
+      let score = 0;
+      let best = Number(localStorage.getItem('lantern-run-best') || 0);
+      let lives = 3;
+      let shields = 0;
+      let time = 0;
+      let last = 0;
+      let spawnClock = 0;
+      let shake = 0;
+      let player;
+      let sparks = [];
+      let hazards = [];
+      let pickups = [];
+      let motes = [];
+      bestEl.textContent = String(best).padStart(4, '0');
+
+      function reset() {
+        score = 0; lives = 3; shields = 0; time = 0; spawnClock = 0; shake = 0;
+        player = { x: W / 2, y: H * .65, r: 15, speed: 245, invuln: 0, shieldTime: 0, facing: 0 };
+        sparks = []; hazards = []; pickups = []; motes = [];
+        for (let i = 0; i < 13; i++) sparks.push(makeSpark(rnd(60, W - 60), rnd(60, H - 55)));
+        for (let i = 0; i < 3; i++) hazards.push(makeHazard(true));
+        for (let i = 0; i < 70; i++) motes.push({ x: rnd(0, W), y: rnd(0, H), r: rnd(.5, 2), a: rnd(.08, .48), phase: rnd(0, 8) });
+        syncHud();
+      }
+      function makeSpark(x, y) { return { x, y, r: 7, phase: rnd(0, Math.PI * 2) }; }
+      function makeHazard(initial = false) {
+        const side = Math.random() < .5 ? -1 : 1;
+        return { x: initial ? rnd(50, W - 50) : (side < 0 ? -25 : W + 25), y: rnd(65, H - 50), r: rnd(14, 19), vx: -side * rnd(45, 75), vy: rnd(-38, 38), phase: rnd(0, 8), wobble: rnd(22, 50) };
+      }
+      function makeLantern() { return { x: rnd(65, W - 65), y: rnd(70, H - 65), r: 12, phase: 0 }; }
+      function syncHud() {
+        scoreEl.textContent = String(score).padStart(4, '0');
+        livesEl.textContent = `${'♥ '.repeat(Math.max(0, lives))}`.trim() || '—';
+        livesEl.setAttribute('aria-label', `${lives} ${lives === 1 ? 'heart' : 'hearts'}`);
+        [...shieldsEl.children].forEach((pip, i) => pip.classList.toggle('full', i < shields));
+        shieldsEl.setAttribute('aria-label', `${shields} ${shields === 1 ? 'shield' : 'shields'}`);
+      }
+      function begin() { reset(); state = 'playing'; overlay.hidden = true; pauseButton.textContent = 'Ⅱ'; pauseButton.setAttribute('aria-label', 'Pause game'); last = performance.now(); }
+      function showOverlay(title, copy, button, hint, icon = '✦') {
+        document.querySelector('#dialog-title').textContent = title;
+        document.querySelector('#dialog-copy').textContent = copy;
+        startButton.textContent = button;
+        document.querySelector('#dialog-hint').textContent = hint;
+        document.querySelector('#dialog-icon').textContent = icon;
+        overlay.hidden = false;
+      }
+      function pause() {
+        if (state === 'playing') { state = 'paused'; pauseButton.textContent = '▶'; pauseButton.setAttribute('aria-label', 'Resume game'); showOverlay('Take a breath', 'The lanternwood can wait. Your run is paused right here.', 'Keep going', 'Press P or tap the button to resume', 'Ⅱ'); }
+        else if (state === 'paused') { state = 'playing'; overlay.hidden = true; pauseButton.textContent = 'Ⅱ'; pauseButton.setAttribute('aria-label', 'Pause game'); last = performance.now(); }
+      }
+      function finish() {
+        state = 'over';
+        if (score > best) { best = score; localStorage.setItem('lantern-run-best', String(best)); bestEl.textContent = String(best).padStart(4, '0'); }
+        showOverlay('The night goes quiet', `You gathered ${score} points of light. Every spark brings the path a little closer.`, 'Run it back', 'Press Enter or tap to play again', '☾');
+      }
+      function addScore(points) { score += points; syncHud(); }
+      function burst(x, y, color, amount = 12) { for (let i = 0; i < amount; i++) motes.push({ x, y, r: rnd(1, 3.5), a: 1, life: rnd(.35, .8), vx: rnd(-100, 100), vy: rnd(-100, 100), color }); }
+      function update(dt) {
+        time += dt; spawnClock += dt;
+        const ix = (keys.has('ArrowRight') || keys.has('d') || keys.has('D') || touch.has('right') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('a') || keys.has('A') || touch.has('left') ? 1 : 0);
+        const iy = (keys.has('ArrowDown') || keys.has('s') || keys.has('S') || touch.has('down') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('w') || keys.has('W') || touch.has('up') ? 1 : 0);
+        const len = Math.hypot(ix, iy) || 1;
+        player.x = Math.max(24, Math.min(W - 24, player.x + ix / len * player.speed * dt));
+        player.y = Math.max(28, Math.min(H - 24, player.y + iy / len * player.speed * dt));
+        if (ix || iy) player.facing = Math.atan2(iy, ix);
+        player.invuln = Math.max(0, player.invuln - dt);
+        player.shieldTime = Math.max(0, player.shieldTime - dt);
+        shake = Math.max(0, shake - dt * 22);
+        if (Math.floor(time * 5) !== Math.floor((time - dt) * 5)) addScore(1);
+        for (const s of sparks) s.phase += dt * 3;
+        for (const p of pickups) p.phase += dt * 3;
+        for (const h of hazards) {
+          h.phase += dt * 2.6; h.x += h.vx * dt; h.y += h.vy * dt + Math.sin(h.phase) * h.wobble * dt;
+          if (h.y < 34 || h.y > H - 34) h.vy *= -1;
+          if (h.x < -55 || h.x > W + 55) Object.assign(h, makeHazard());
+          const d = Math.hypot(player.x - h.x, player.y - h.y);
+          if (d < player.r + h.r && player.invuln <= 0) {
+            if (shields > 0 || player.shieldTime > 0) { if (shields > 0) shields--; player.shieldTime = .9; burst(h.x, h.y, '#a4dcff', 18); Object.assign(h, makeHazard()); addScore(5); }
+            else { lives--; player.invuln = 1.4; shake = 8; burst(player.x, player.y, '#ff987f', 14); syncHud(); if (lives <= 0) finish(); }
+          }
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          if (Math.hypot(player.x - s.x, player.y - s.y) < player.r + s.r + 5) { burst(s.x, s.y, '#ffd276', 9); sparks.splice(i, 1); sparks.push(makeSpark(rnd(50, W - 50), rnd(50, H - 45))); addScore(25); }
+        }
+        for (let i = pickups.length - 1; i >= 0; i--) {
+          const p = pickups[i];
+          if (Math.hypot(player.x - p.x, player.y - p.y) < player.r + p.r + 4) { pickups.splice(i, 1); shields = Math.min(3, shields + 1); burst(p.x, p.y, '#a4dcff', 16); addScore(10); syncHud(); }
+        }
+        if (spawnClock > Math.max(1.7, 5.5 - time / 25)) { spawnClock = 0; if (hazards.length < 3 + Math.floor(time / 35)) hazards.push(makeHazard()); if (Math.random() < .48 && pickups.length < 2) pickups.push(makeLantern()); }
+        for (let i = motes.length - 1; i >= 0; i--) { const m = motes[i]; if (m.life !== undefined) { m.x += m.vx * dt; m.y += m.vy * dt; m.life -= dt; if (m.life <= 0) motes.splice(i, 1); } else m.phase += dt; }
+      }
+      function draw() {
+        ctx.save();
+        if (shake > 0) ctx.translate(rnd(-shake, shake), rnd(-shake, shake));
+        const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#19342a'); bg.addColorStop(.55, '#20382b'); bg.addColorStop(1, '#142822'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(176, 200, 152, .055)'; ctx.lineWidth = 1;
+        for (let x = 0; x <= W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y <= H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        ctx.fillStyle = 'rgba(255,255,255,.75)';
+        for (const m of motes) if (m.life === undefined) { ctx.globalAlpha = m.a * (.62 + Math.sin(time * 1.7 + m.phase) * .38); ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 1;
+        drawTrees();
+        for (const s of sparks) { const r = s.r + Math.sin(s.phase) * 1.4; glow(s.x, s.y, 23, 'rgba(255,196,82,.22)'); ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#ffdc86'; ctx.fillRect(-r * .7, -r * .7, r * 1.4, r * 1.4); ctx.restore(); }
+        for (const p of pickups) { const lift = Math.sin(p.phase) * 3; glow(p.x, p.y + lift, 34, 'rgba(126,194,255,.25)'); ctx.fillStyle = '#94d6ff'; ctx.beginPath(); ctx.moveTo(p.x, p.y - 14 + lift); ctx.quadraticCurveTo(p.x + 15, p.y - 3 + lift, p.x, p.y + 13 + lift); ctx.quadraticCurveTo(p.x - 15, p.y - 3 + lift, p.x, p.y - 14 + lift); ctx.fill(); ctx.fillStyle = '#f2fbff'; ctx.fillRect(p.x - 2, p.y - 5 + lift, 4, 10); }
+        for (const h of hazards) drawHazard(h);
+        for (const m of motes) if (m.life !== undefined) { ctx.globalAlpha = Math.max(0, m.life * 1.4); ctx.fillStyle = m.color; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 1;
+        if (player) drawPlayer();
+        if (state === 'ready') { ctx.fillStyle = 'rgba(210,236,210,.42)'; ctx.font = '12px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.fillText('THE WOODS ARE LISTENING', W / 2, H - 22); }
+        ctx.restore();
+      }
+      function glow(x, y, radius, color) { const g = ctx.createRadialGradient(x, y, 0, x, y, radius); g.addColorStop(0, color); g.addColorStop(1, 'transparent'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill(); }
+      function drawTrees() {
+        for (let i = 0; i < 18; i++) {
+          const side = i % 2 ? 0 : W - 1; const y = (i * 83 + 28) % H; const size = 26 + (i % 4) * 7;
+          ctx.fillStyle = 'rgba(11,29,23,.55)'; ctx.beginPath(); ctx.arc(side + (side ? -7 : 7), y, size, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(134,167,109,.12)'; ctx.beginPath(); ctx.arc(side + (side ? -11 : 11), y - 7, size * .68, 0, Math.PI * 2); ctx.fill();
+        }
+        const vignette = ctx.createRadialGradient(W / 2, H / 2, H * .14, W / 2, H / 2, W * .7); vignette.addColorStop(0, 'transparent'); vignette.addColorStop(1, 'rgba(4,12,10,.48)'); ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+      }
+      function drawHazard(h) {
+        const pulse = Math.sin(h.phase) * 2; glow(h.x, h.y, 31, 'rgba(172,112,151,.18)');
+        ctx.fillStyle = 'rgba(103,69,105,.35)'; ctx.beginPath(); ctx.ellipse(h.x, h.y + 8, h.r + 3, h.r * .68, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#25252f'; ctx.beginPath(); ctx.ellipse(h.x, h.y + pulse, h.r, h.r * .8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#aaa0b5'; ctx.beginPath(); ctx.arc(h.x - 5, h.y - 2 + pulse, 2.3, 0, Math.PI * 2); ctx.arc(h.x + 5, h.y - 2 + pulse, 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#d9c8a8'; ctx.fillRect(h.x - 6, h.y + 3 + pulse, 3, 2); ctx.fillRect(h.x + 3, h.y + 3 + pulse, 3, 2);
+      }
+      function drawPlayer() {
+        if (player.invuln > 0 && Math.floor(time * 14) % 2 === 0) return;
+        const bob = Math.sin(time * 9) * 2;
+        if (player.shieldTime > 0 || shields > 0) { ctx.strokeStyle = 'rgba(143,207,255,.75)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(player.x, player.y + bob, 25, 0, Math.PI * 2); ctx.stroke(); }
+        glow(player.x, player.y + bob, 47, 'rgba(255,197,96,.23)');
+        ctx.fillStyle = '#e9c4a0'; ctx.beginPath(); ctx.arc(player.x, player.y - 4 + bob, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#718b68'; ctx.beginPath(); ctx.ellipse(player.x, player.y + 8 + bob, 13, 10, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#d88b64'; ctx.beginPath(); ctx.arc(player.x - 1, player.y - 1 + bob, 8, Math.PI, Math.PI * 2); ctx.fill();
+        const lx = player.x + Math.cos(player.facing) * 18; const ly = player.y + Math.sin(player.facing) * 13 + bob;
+        glow(lx, ly, 23, 'rgba(255,213,111,.32)'); ctx.fillStyle = '#ffdf98'; ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      function frame(now) {
+        const dt = Math.min(.04, (now - last) / 1000 || 0); last = now;
+        if (state === 'playing') update(dt);
+        draw(); requestAnimationFrame(frame);
+      }
+      startButton.addEventListener('click', () => state === 'paused' ? pause() : begin());
+      pauseButton.addEventListener('click', () => { if (state === 'playing' || state === 'paused') pause(); });
+      document.querySelector('#restart').addEventListener('click', begin);
+      window.addEventListener('keydown', event => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(event.key)) event.preventDefault();
+        keys.add(event.key);
+        if (event.key.toLowerCase() === 'p') pause();
+        if (event.key === 'Enter' && state !== 'playing' && state !== 'paused') begin();
+      });
+      window.addEventListener('keyup', event => keys.delete(event.key));
+      window.addEventListener('blur', () => { keys.clear(); touch.clear(); if (state === 'playing') pause(); });
+      document.querySelectorAll('.pad button').forEach(button => {
+        const dir = button.dataset.dir;
+        button.addEventListener('pointerdown', e => { e.preventDefault(); touch.add(dir); button.classList.add('active'); button.setPointerCapture(e.pointerId); });
+        const release = () => { touch.delete(dir); button.classList.remove('active'); };
+        button.addEventListener('pointerup', release); button.addEventListener('pointercancel', release); button.addEventListener('lostpointercapture', release);
+      });
+      reset(); state = 'ready'; requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
