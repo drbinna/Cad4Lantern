@@ -1,0 +1,7 @@
+{
+  "name": "lantern-run",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  }
+}
